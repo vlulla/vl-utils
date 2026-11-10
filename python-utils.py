@@ -715,6 +715,26 @@ def list_module_methods(m) -> pl.DataFrame:
     assert len(callables_args)>0
     return pl.DataFrame({f"{m.__name__} signatures": callables_args})
 
+def str2cat(df: pl.DataFrame | pd.DataFrame, cols: list[str] | None=None) -> pl.DataFrame | pd.DataFrame:
+    """
+    Convert str cols in dataframe to categoricals.  Supply cols explicitly if you want only some cols to be converted to categorical.
+
+    >>> df = pl.DataFrame({"a":list("abcde"),"b":range(5),"c":list("vwxyz")})
+    >>> str2cat(df)
+    >>> str2cat(df, cols=["c"])
+    >>> str2cat(df.to_pandas()) ## returns pandas df
+    """
+    assert isinstance(df, (pl.DataFrame, pd.DataFrame))
+    ispandas=False
+    if isinstance(df, pd.DataFrame):
+        ispandas = True
+        df = pl.DataFrame(df)
+    if cols:
+        assert all(c in df.columns for c in cols), f"{set(cols)-set(df.columns)=}"
+    strcols = cols or df.select(col(pl.String)).columns
+    df = df.with_columns(col(c).cast(pl.Categorical) for c in strcols)
+    return df.to_pandas() if ispandas else df
+
 def timefunc(fn: typing.Callable[P, T]) -> typing.Callable[P, T]:
     """
     Log how long a function takes.
