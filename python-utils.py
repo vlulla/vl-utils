@@ -268,7 +268,7 @@ try:
 
   type BQParam = bq.ScalarQueryParameter | bq.ArrayQueryParameter | bq.StructQueryParameter | bq.RangeQueryParameter
 
-  def gcp_to_polars(qry: str, params:list[BQParam]=[], PROJECT:str='') -> pl.DataFrame:
+  def gcp_to_polars(qry: str, params:list[BQParam]=[], PROJECT:str='', str2cat:bool=True) -> pl.DataFrame:
     """Example usage:
     df = gcp_to_polars(qry="select * from `bigquery-public-data.idc_v24.dicom_all` where StudyDate=@dt",params=[bq.ScalarQueryParameter("dt","DATE",datetime.date(2010,1,1))],PROJECT="<your-project>")
     """
@@ -281,6 +281,7 @@ try:
     job_config = bq.QueryJobConfig(query_parameters = params)
     client = bq.Client(project=PROJECT)
     df = pl.DataFrame(client.query(qry, job_config=job_config).to_arrow())
+    if str2cat: df = df.with_columns(col(c).cast(pl.Categorical()) for c in df.select(col(pl.String)).columns)
     return df
 
   def polars_from_bqsql(fname: str, PROJECT: str) -> pl.DataFrame:
