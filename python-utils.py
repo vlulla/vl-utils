@@ -6,7 +6,7 @@
 ## bash $ uv run example.py
 ## bash $ uv run --python 3.10 example.py # to use specific version of python
 ##
-import re, typing, inspect, collections, random, sys, dataclasses as dc,math,itertools, datetime, numbers, string, functools, logging, time
+import re, typing, inspect, collections, random, sys, dataclasses as dc,math,itertools, datetime as dt, numbers, string, functools, logging, time as tm
 
 try: import numpy as np, pandas as pd
 except ModuleNotFoundError as e: print(f"{e=}", file=sys.stderr)
@@ -270,7 +270,7 @@ try:
 
   def gcp_to_polars(qry: str, params:list[BQParam]=[], PROJECT:str='', str2cat:bool=True) -> pl.DataFrame:
     """Example usage:
-    df = gcp_to_polars(qry="select * from `bigquery-public-data.idc_v24.dicom_all` where StudyDate=@dt",params=[bq.ScalarQueryParameter("dt","DATE",datetime.date(2010,1,1))],PROJECT="<your-project>")
+    df = gcp_to_polars(qry="select * from `bigquery-public-data.idc_v24.dicom_all` where StudyDate=@dt",params=[bq.ScalarQueryParameter("dt","DATE",dt.date(2010,1,1))],PROJECT="<your-project>")
     """
     ## NOTE (vijay): need POLARS_IMPORT_INTERVAL_AS_STRUCT=1 envvar for reading interval as struct.  Still get a warning "Extension type 'google:sqlType:interval' is not registered; loading as its storage type."
     assert PROJECT != '', "Cannot have empty PROJECT"
@@ -297,7 +297,7 @@ try:
   type BQParam = bq.ScalarQueryParameter | bq.ArrayQueryParameter | bq.StructQueryParameter | bq.RangeQueryParameter
   def gcp_to_df(qry: str, params:list[BQParam] = [], PROJECT:str = '') -> pd.DataFrame:
     """Example usage:
-    df = gcp_to_df(qry="select * from `bigquery-public-data.idc_v24.dicom_all` where StudyDate=@dt",params=[bq.ScalarQueryParameter("dt","DATE",datetime.date(2010,1,1))],PROJECT="<your-project>")
+    df = gcp_to_df(qry="select * from `bigquery-public-data.idc_v24.dicom_all` where StudyDate=@dt",params=[bq.ScalarQueryParameter("dt","DATE",dt.date(2010,1,1))],PROJECT="<your-project>")
     """
     ## See:
     ##   https://github.com/googleapis/python-bigquery/blob/main/samples/client_query_w_array_params.py
@@ -741,7 +741,7 @@ def timefunc(fn: typing.Callable[P, T]) -> typing.Callable[P, T]:
     Log how long a function takes.
     >>> @timefunc
         def tst(a, b):
-            time.sleep(a*b)
+            tm.sleep(a*b)
             pass
     >>> logging.basicConfig()
     >>> tst(4,0.5)
@@ -754,9 +754,9 @@ def timefunc(fn: typing.Callable[P, T]) -> typing.Callable[P, T]:
         logger.setLevel(logging.DEBUG)
         sig = ", ".join([f"{a!r}" for a in args] + [f"{k}={v!r}" for k,v in kwargs.items()])
         try:
-            stime = time.monotonic()
+            stime = tm.monotonic()
             res = fn(*args, **kwargs)
-            etime = time.monotonic()
+            etime = tm.monotonic()
             dur = etime - stime
             logger.debug(f"{fn.__name__}({sig}) took: {dur} seconds.")
             return res
@@ -772,4 +772,4 @@ print_src, get_src = print_source, get_source
 def upper(x): return x.upper()
 def lower(x): return x.lower()
 toupper, tolower = upper, lower
-TODAY = datetime.datetime.now(tz=datetime.timezone.utc).date()
+TODAY = dt.datetime.now(tz=dt.timezone.utc).date()
