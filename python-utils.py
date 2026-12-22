@@ -8,7 +8,7 @@
 ##
 import re, typing, inspect, collections, random, sys, dataclasses as dc,math,itertools, datetime as dt, numbers, string, functools, logging, time as tm
 
-try: import numpy as np, pandas as pd
+try: import numpy as np, pandas as pd, scipy.stats as stats
 except ModuleNotFoundError as e: print(f"{e=}", file=sys.stderr)
 
 try: from google.cloud import bigquery as bq
@@ -98,6 +98,12 @@ def freq(xs: collections.abc.Iterable) -> collections.Counter:
   """
   assert isiterable(xs), "Not an iterable"
   return collections.Counter(xs)
+def se(x: pd.Series | pl.Series | np.ndarray):
+  """ Useful for calcluating confidence intervals. """
+  return x.std() / np.sqrt(len(x))
+def ci(x: pl.Series | pd.Series | np.ndarray, alpha:float=0.05):
+  lb, ub = stats.norm.ppf([alpha/2, 1-alpha/2])
+  return x.mean() + se(x)*np.array([lb,ub])
 def softmax(xs,base=math.exp(1)):
   """
   Even though the most commonly used base is e, any other base (greater than 0) can be used.
