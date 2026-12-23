@@ -161,7 +161,7 @@ create or replace temporary macro time_diff(t1, t2) as ('2000-01-01T'||t1)::time
 
 -- D VACUUM ANALYZE;
 -- D call table_dims(); -- to get dims of table...
-create or replace temporary macro table_dims() as TABLE (select database_name,schema_name,table_name,estimated_size as nrow,column_count as ncol from duckdb_tables());
+create or replace temporary macro table_dims() as TABLE (select database_name,schema_name,table_name,estimated_size as nrow,column_count as ncol from duckdb_tables() order by database_name,schema_name,table_name);
 
 -- similar to R's expand.grid
 -- D select * from grid([1,2],[1,2,3,4,5,6]);
